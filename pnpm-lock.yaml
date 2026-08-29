@@ -815,8 +815,11 @@ importers:
         specifier: 0.3.0
         version: 0.3.0(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(encoding@0.1.13)(react@19.0.0)(utf-8-validate@5.0.10)(zod@4.3.6)
       '@farcaster/snap':
-        specifier: ^2.11.0
-        version: 2.11.0(patch_hash=be41d4c1617d0dc9ec2d63c80c1ec3b3453077e804609e59dd95938e6a3e4057)(@json-render/react@0.15.0(react@19.0.0)(zod@4.3.6))(@neynar/ui@1.2.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(date-fns@2.30.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(recharts@2.15.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(tailwindcss@4.2.3))(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(lucide-react@0.487.0(react@19.0.0))(react@19.0.0)(utf-8-validate@5.0.10)(zod@4.3.6)
+        specifier: link:../../../snap-compute/pkgs/snap
+        version: link:../../../snap-compute/pkgs/snap
+      '@farcaster/snap-compute':
+        specifier: link:../../../snap-compute/pkgs/snap-compute
+        version: link:../../../snap-compute/pkgs/snap-compute
       '@headlessui/react':
         specifier: ^2.2.2
         version: 2.2.10(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
@@ -19600,7 +19603,7 @@ snapshots:
       metro-babel-transformer: 0.83.7
       metro-cache: 0.83.7
       metro-cache-key: 0.83.7
-      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.83.7
       metro-file-map: 0.83.7
       metro-minify-terser: 0.83.7
@@ -19871,22 +19874,6 @@ snapshots:
       - typescript
       - utf-8-validate
       - zod
-
-  '@farcaster/snap@2.11.0(patch_hash=be41d4c1617d0dc9ec2d63c80c1ec3b3453077e804609e59dd95938e6a3e4057)(@json-render/react@0.15.0(react@19.0.0)(zod@4.3.6))(@neynar/ui@1.2.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(date-fns@2.30.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(recharts@2.15.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(tailwindcss@4.2.3))(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(lucide-react@0.487.0(react@19.0.0))(react@19.0.0)(utf-8-validate@5.0.10)(zod@4.3.6)':
-    dependencies:
-      '@farcaster/jfs': 0.3.0(@typescript/typescript6@6.0.2)(viem@2.39.3(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(utf-8-validate@5.0.10)(zod@4.3.6))
-      '@json-render/core': 0.15.0(zod@4.3.6)
-      viem: 2.39.3(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(utf-8-validate@5.0.10)(zod@4.3.6)
-      zod: 4.3.6
-    optionalDependencies:
-      '@json-render/react': 0.15.0(react@19.0.0)(zod@4.3.6)
-      '@neynar/ui': 1.2.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(date-fns@2.30.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(recharts@2.15.4(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(tailwindcss@4.2.3)
-      lucide-react: 0.487.0(react@19.0.0)
-      react: 19.0.0
-    transitivePeerDependencies:
-      - bufferutil
-      - typescript
-      - utf-8-validate
 
   '@farcaster/snap@2.11.0(patch_hash=be41d4c1617d0dc9ec2d63c80c1ec3b3453077e804609e59dd95938e6a3e4057)(@json-render/react@0.15.0(react@19.2.0)(zod@4.3.6))(@neynar/ui@1.2.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(date-fns@2.30.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(recharts@2.15.4(react-dom@19.2.0(react@19.2.0))(react@19.2.0))(tailwindcss@4.3.2))(@typescript/typescript6@6.0.2)(bufferutil@4.1.0)(lucide-react@0.562.0(react@19.2.0))(react@19.2.0)(utf-8-validate@6.0.6)(zod@4.3.6)':
     dependencies:
@@ -23238,7 +23225,7 @@ snapshots:
       debug: 4.4.3
       invariant: 2.2.4
       metro: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
-      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.83.7
       semver: 7.7.4
     optionalDependencies:
@@ -23271,7 +23258,7 @@ snapshots:
       debug: 4.4.3
       invariant: 2.2.4
       metro: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
-      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.83.7
       semver: 7.7.4
     optionalDependencies:
@@ -35395,21 +35382,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  metro-config@0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10):
-    dependencies:
-      connect: 3.7.0
-      flow-enums-runtime: 0.0.6
-      jest-validate: 29.7.0
-      metro: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
-      metro-cache: 0.83.7
-      metro-core: 0.83.7
-      metro-runtime: 0.83.7
-      yaml: 2.8.3
-    transitivePeerDependencies:
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-
   metro-config@0.83.7(bufferutil@4.1.0)(utf-8-validate@6.0.6):
     dependencies:
       connect: 3.7.0
@@ -35979,7 +35951,7 @@ snapshots:
       metro-babel-transformer: 0.83.7
       metro-cache: 0.83.7
       metro-cache-key: 0.83.7
-      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@5.0.10)
+      metro-config: 0.83.7(bufferutil@4.1.0)(utf-8-validate@6.0.6)
       metro-core: 0.83.7
       metro-file-map: 0.83.7
       metro-resolver: 0.83.7

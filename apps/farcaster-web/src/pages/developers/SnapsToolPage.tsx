@@ -40,6 +40,7 @@ import { ComposeCastModal } from '~/components/modals/ComposeCastModal';
 import { Page } from '~/components/page/Page';
 import { PageHeader } from '~/components/page/PageHeader';
 import { PageTitle } from '~/components/page/PageTitle';
+import { SnapComputeSurface } from '~/components/Snap/SnapComputeSurface';
 import { SnapLiftFrame } from '~/components/Snap/SnapLiftFrame';
 import { useAnalytics } from '~/contexts/AnalyticsProvider';
 import { useOpenableWarpcastWallet } from '~/contexts/OpenableWarpcastWalletContext';
@@ -48,6 +49,7 @@ import { useCurrentUser } from '~/hooks/data/useCurrentUser';
 import { useNavigate } from '~/hooks/navigation/useNavigate';
 import { useSearchParams } from '~/hooks/navigation/useSearchParams';
 import { useOpenMiniAppFromSnap } from '~/hooks/snap/useOpenMiniAppFromSnap';
+import { useSnapCompute } from '~/hooks/snap/useSnapCompute';
 import { useAppThemeName } from '~/hooks/theme/useAppTheme';
 import { usePostHogFeatureFlag } from '~/hooks/usePostHogFeatureFlag';
 import { getSnapDiscoveryWarning } from '~/lib/snap/getSnapDiscoveryWarning';
@@ -1040,6 +1042,22 @@ const SnapsToolPage = React.memo(() => {
     ],
   );
 
+  /**
+   * A compute snap runs its program in this tab rather than POSTing to the
+   * server the tool is pointed at, so `submit` is swapped out for one that
+   * does. The exchange log below stays empty for those snaps because there is
+   * no exchange — which is itself the thing a developer is checking.
+   */
+  const compute = useSnapCompute({
+    snap,
+    snapUrl: snapDocumentUrl ?? '',
+  });
+
+  const cardHandlers = useMemo(
+    () => (compute.submit ? { ...handlers, submit: compute.submit } : handlers),
+    [compute.submit, handlers],
+  );
+
   const handleRenderStateChange = useCallback(
     (state: SnapRenderState) => {
       const pagination = getSnapPaginatorChangeAnalytics({
@@ -1145,13 +1163,15 @@ const SnapsToolPage = React.memo(() => {
                     <div className="snap-theme-scope">
                       <SnapCard
                         key={expansionResetKey}
-                        snap={snap}
-                        handlers={handlers}
-                        loading={loading}
+                        snap={compute.page ?? snap}
+                        handlers={cardHandlers}
+                        loading={loading || compute.loading}
                         appearance={appThemeName}
-                        actionError={actionError}
+                        actionError={actionError ?? compute.error}
                         onRenderStateChange={handleRenderStateChange}
+                        onInput={compute.onInput}
                       />
+                      <SnapComputeSurface runtime={compute} />
                     </div>
                   );
                 }}

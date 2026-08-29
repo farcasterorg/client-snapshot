@@ -13,12 +13,20 @@ import {
   type SnapActivationTrigger,
   useTrackEvent,
 } from 'farcaster-client-hooks';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { ComposeCastModal } from '~/components/modals/ComposeCastModal';
+import { SnapComputeSurface } from '~/components/Snap/SnapComputeSurface';
 import { useAnalytics } from '~/contexts/AnalyticsProvider';
 import { updateSnapCache } from '~/hooks/snap/useFetchSnap';
 import { useSnapActionHandlers } from '~/hooks/snap/useSnapActionHandlers';
+import { useSnapCompute } from '~/hooks/snap/useSnapCompute';
 import { useAppThemeName } from '~/hooks/theme/useAppTheme';
 
 type SnapCastContext = {
@@ -63,6 +71,11 @@ type SnapRendererProps = {
  * `@farcaster/snap/react`) with submit / navigation action handling,
  * post-action snap state, theme + analytics wiring, and the
  * `ComposeCastModal` portal used by `compose_cast` actions.
+ *
+ * A Snap Compute snap (FIP-21, spec `2.1`) renders through the same presenter
+ * — the compute envelope changes who runs the snap, not what it is made of —
+ * so it needs no separate renderer here, only `useSnapCompute` to run the
+ * program where a POST would otherwise go.
  *
  * Mirrors `apps/farcaster-mobile/src/components/Snap/SnapRenderer.tsx`.
  * Callers (`SnapEmbedAttachment`, future standalone / share-preview
@@ -199,20 +212,41 @@ export const SnapRenderer = React.memo(
       onSnapActivation: trackSnapActivation,
     });
 
+    /**
+     * Compute snaps answer a press by running their program here rather than
+     * POSTing to the publisher, so `submit` is swapped out while one is
+     * loaded. Every other action — opening a URL, composing a cast, sending a
+     * transaction — stays on the host path it always used.
+     */
+    const compute = useSnapCompute({
+      snap: activeSnap,
+      snapUrl: snapDocumentUrl,
+      castContext,
+      onActivation: trackSnapActivation,
+    });
+
+    const cardHandlers = useMemo(
+      () =>
+        compute.submit ? { ...handlers, submit: compute.submit } : handlers,
+      [compute.submit, handlers],
+    );
+
     return (
       <>
         <div className="snap-theme-scope cursor-default bg-app">
           <SnapCard
             key={expansionResetKey}
-            snap={activeSnap}
-            handlers={handlers}
-            loading={actionLoading}
+            snap={compute.page ?? activeSnap}
+            handlers={cardHandlers}
+            loading={actionLoading || compute.loading}
             appearance={appThemeName}
-            actionError={error}
+            actionError={error ?? compute.error}
             showOverflowWarning={showOverflowWarning}
             initialRenderState={initialRenderState}
             onRenderStateChange={handleRenderStateChange}
+            onInput={compute.onInput}
           />
+          <SnapComputeSurface runtime={compute} />
         </div>
         {composeModalOpen ? (
           <ComposeCastModal

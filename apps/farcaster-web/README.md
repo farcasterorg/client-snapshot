@@ -1,3 +1,46 @@
+# farcaster-web
+
+## Snap Compute (FIP-21) — linked snap packages
+
+A Snap Compute snap is spec version `2.1`: the 2.0 element set plus a `compute`
+envelope carrying a bytecode program the **client** runs, either once per
+interaction (`finite`) or as a persistent ticking session (`continuous`).
+
+Rendering needs nothing special — `2.1` rides on the 2.0 presenter, so
+`SnapCard` draws a compute snap, `canvas` included, like any other. What the
+host owes it is _execution_: calling the entrypoint where a POST would have
+gone, answering syscalls, keeping state, pacing a session, and asking before it
+acts in the viewer's name. That lives in `src/hooks/snap/useSnapCompute.ts` and
+`src/lib/snap/`.
+
+The packages are **not published**, so this app links them from a sibling
+checkout of the [`snap-compute`](https://github.com/farcasterxyz/snap) repo:
+
+| Dependency                | Resolves to                               | Provides                                                    |
+| ------------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| `@farcaster/snap`         | `../../../snap-compute/pkgs/snap`         | The `2.1` envelope schema and `SnapCard`, `canvas` included |
+| `@farcaster/snap-compute` | `../../../snap-compute/pkgs/snap-compute` | SnapVM, the continuous harness, the SnapScript compiler     |
+
+`apps/farcaster-mobile` still resolves `@farcaster/snap` from npm, and keeps the
+`patches/@farcaster__snap.patch` react-native patch — a linked directory cannot
+be patched, and that patch only concerns the native renderer.
+
+### Setup
+
+The checkout must sit next to this repo (`~/src/snap-compute` alongside
+`~/src/monorepo-public`), and `pkgs/snap` publishes from `dist/`, which is
+gitignored there. After a fresh clone of it:
+
+```bash
+cd ../../../snap-compute && pnpm install && pnpm --filter @farcaster/snap build
+```
+
+`@farcaster/snap-compute` needs no build — it is consumed from TypeScript
+source, and Vite transpiles it. The VM is imported dynamically, so it lands in
+its own chunk and only a viewer who meets a compute snap downloads it.
+
+---
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

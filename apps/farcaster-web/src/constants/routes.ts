@@ -1621,6 +1621,7 @@ const routes = {
 const defaultRoute = routes.homeFeed;
 
 const routesArray = Object.values(routes);
+const routeMatchers = routesArray.map((route) => ({ path: route.path, handle: route }));
 
 const redirects: {
   path: string;
@@ -1680,4 +1681,4 @@ const redirects: {
   },
 ];
 
-export { defaultRoute, redirects, routes, routesArray };
+export { defaultRoute, redirects, routeMatchers, routes, routesArray };

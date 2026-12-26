@@ -1,0 +1,239 @@
+diff --git a/v3/types.cjs b/v3/types.cjs
+--- a/v3/types.cjs
++++ b/v3/types.cjs
+@@ -1790,6 +1790,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return parseUtil_js_1.INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1816,7 +1817,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2843,7 +2844,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return parseUtil_js_1.INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/v3/types.js b/v3/types.js
+--- a/v3/types.js
++++ b/v3/types.js
+@@ -1769,6 +1769,7 @@
+                     exact: true,
+                     message: def.exactLength.message,
+                 });
++                if (tooBig) return INVALID;
+                 status.dirty();
+             }
+         }
+@@ -1795,7 +1796,7 @@
+                     exact: false,
+                     message: def.maxLength.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         if (ctx.common.async) {
+@@ -2814,7 +2815,7 @@
+                     exact: false,
+                     message: def.maxSize.message,
+                 });
+-                status.dirty();
++                return INVALID;
+             }
+         }
+         const valueType = this._def.valueType;
+diff --git a/src/v3/types.ts b/src/v3/types.ts
+--- a/src/v3/types.ts
++++ b/src/v3/types.ts
+@@ -2263,6 +2263,7 @@
+           exact: true,
+           message: def.exactLength.message,
+         });
++        if (tooBig) return INVALID;
+         status.dirty();
+       }
+     }
+@@ -2291,7 +2292,7 @@
+           exact: false,
+           message: def.maxLength.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 
+@@ -3723,7 +3724,7 @@
+           exact: false,
+           message: def.maxSize.message,
+         });
+-        status.dirty();
++        return INVALID;
+       }
+     }
+ 
+diff --git a/v4/core/schemas.cjs b/v4/core/schemas.cjs
+--- a/v4/core/schemas.cjs
++++ b/v4/core/schemas.cjs
+@@ -112,6 +112,9 @@
+             }
+             return runChecks(result, checks, ctx);
+         };
++        if (def.type === "array") capSize(inst, (input) => Array.isArray(input) ? input.length : -1);
++        if (def.type === "set") capSize(inst, (input) => input instanceof Set ? input.size : -1);
++        if (def.type === "map") capSize(inst, (input) => input instanceof Map ? input.size : -1);
+     }
+     inst["~standard"] = {
+         validate: (value) => {
+@@ -644,6 +647,38 @@
+         return payload;
+     };
+ });
++"use strict";
++// Honor leading upper bounds before validating elements, as in Zod PR #6652.
++function capSize(inst, sizeOf) {
++    const caps = [];
++    for (const ch of inst._zod.def.checks ?? []) {
++        const def = ch._zod.def;
++        if (!/_(length|size)$|_equals$/.test(def.check))
++            break;
++        const max = def.maximum ?? def.length ?? def.size;
++        if (max !== undefined && max >= 0)
++            caps.push([max, ch]);
++    }
++    if (!caps.length)
++        return;
++    const cap = Math.min(...caps.map(([max]) => max));
++    const run = inst._zod.run;
++    inst._zod.run = (payload, ctx) => {
++        const size = sizeOf(payload.value);
++        if (size > cap) {
++            for (const [max, ch] of caps) {
++                if (size > max && ch._zod.def.when(payload)) {
++                    const start = payload.issues.length;
++                    ch._zod.check(payload);
++                    payload.issues[start].continue = false;
++                    return payload;
++                }
++            }
++        }
++        return run(payload, ctx);
++    };
++}
++
+ function handleArrayResult(result, final, index) {
+     if (result.issues.length) {
+         final.issues.push(...util.prefixIssues(index, result.issues));
+diff --git a/v4/core/schemas.js b/v4/core/schemas.js
+--- a/v4/core/schemas.js
++++ b/v4/core/schemas.js
+@@ -82,6 +82,9 @@
+             }
+             return runChecks(result, checks, ctx);
+         };
++        if (def.type === "array") capSize(inst, (input) => Array.isArray(input) ? input.length : -1);
++        if (def.type === "set") capSize(inst, (input) => input instanceof Set ? input.size : -1);
++        if (def.type === "map") capSize(inst, (input) => input instanceof Map ? input.size : -1);
+     }
+     inst["~standard"] = {
+         validate: (value) => {
+@@ -613,6 +616,38 @@
+         return payload;
+     };
+ });
++"use strict";
++// Honor leading upper bounds before validating elements, as in Zod PR #6652.
++function capSize(inst, sizeOf) {
++    const caps = [];
++    for (const ch of inst._zod.def.checks ?? []) {
++        const def = ch._zod.def;
++        if (!/_(length|size)$|_equals$/.test(def.check))
++            break;
++        const max = def.maximum ?? def.length ?? def.size;
++        if (max !== undefined && max >= 0)
++            caps.push([max, ch]);
++    }
++    if (!caps.length)
++        return;
++    const cap = Math.min(...caps.map(([max]) => max));
++    const run = inst._zod.run;
++    inst._zod.run = (payload, ctx) => {
++        const size = sizeOf(payload.value);
++        if (size > cap) {
++            for (const [max, ch] of caps) {
++                if (size > max && ch._zod.def.when(payload)) {
++                    const start = payload.issues.length;
++                    ch._zod.check(payload);
++                    payload.issues[start].continue = false;
++                    return payload;
++                }
++            }
++        }
++        return run(payload, ctx);
++    };
++}
++
+ function handleArrayResult(result, final, index) {
+     if (result.issues.length) {
+         final.issues.push(...util.prefixIssues(index, result.issues));
+diff --git a/src/v4/core/schemas.ts b/src/v4/core/schemas.ts
+--- a/src/v4/core/schemas.ts
++++ b/src/v4/core/schemas.ts
+@@ -251,6 +251,9 @@
+ 
+       return runChecks(result, checks, ctx);
+     };
++    if (def.type === "array") capSize(inst, (input) => Array.isArray(input) ? input.length : -1);
++    if (def.type === "set") capSize(inst, (input) => input instanceof Set ? input.size : -1);
++    if (def.type === "map") capSize(inst, (input) => input instanceof Map ? input.size : -1);
+   }
+ 
+   inst["~standard"] = {
+@@ -1506,6 +1509,34 @@
+ }
+ 
+ export interface $ZodArray<T extends SomeType = $ZodType> extends $ZodType<any, any, $ZodArrayInternals<T>> {}
++
++// Honor leading upper bounds before validating elements, as in Zod PR #6652.
++function capSize(inst: $ZodType, sizeOf: (input: unknown) => number): void {
++  const caps: [number, checks.$ZodCheck<never>][] = [];
++  for (const ch of inst._zod.def.checks ?? []) {
++    const def = ch._zod.def as checks.$ZodCheckDef & { maximum?: number; length?: number; size?: number };
++    if (!/_(length|size)$|_equals$/.test(def.check)) break;
++    const max = def.maximum ?? def.length ?? def.size;
++    if (max !== undefined && max >= 0) caps.push([max, ch]);
++  }
++  if (!caps.length) return;
++  const cap = Math.min(...caps.map(([max]) => max));
++  const run = inst._zod.run;
++  inst._zod.run = (payload, ctx) => {
++    const size = sizeOf(payload.value);
++    if (size > cap) {
++      for (const [max, ch] of caps) {
++        if (size > max && ch._zod.def.when!(payload)) {
++          const start = payload.issues.length;
++          ch._zod.check(payload as ParsePayload<never>);
++          (payload.issues[start] as { continue?: boolean }).continue = false;
++          return payload;
++        }
++      }
++    }
++    return run(payload, ctx);
++  };
++}
+ 
+ function handleArrayResult(result: ParsePayload<any>, final: ParsePayload<any[]>, index: number) {
+   if (result.issues.length) {

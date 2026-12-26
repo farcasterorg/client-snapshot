@@ -44,7 +44,6 @@ onlyBuiltDependencies:
   - utf-8-validate
 
 patchedDependencies:
-  cipher-base: patches/cipher-base.patch
   '@react-navigation/elements': patches/@react-navigation__elements.patch
   expo-haptics: patches/expo-haptics.patch
   expo-image@55.0.10: patches/expo-image@55.0.10.patch

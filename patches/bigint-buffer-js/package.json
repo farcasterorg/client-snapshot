@@ -1,0 +1,9 @@
+{
+  "name": "@farcaster/bigint-buffer-js",
+  "private": true,
+  "version": "1.0.0",
+  "description": "JavaScript-only bigint-buffer conversions from bigint-buffer 1.1.5",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "types": "index.d.ts"
+}

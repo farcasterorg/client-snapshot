@@ -9,6 +9,10 @@ jest.mock('~/utils/FastStorageUtils', () => ({
   }),
 }));
 
+jest.mock('~/utils/ErrorUtils', () => ({
+  trackError: jest.fn(),
+}));
+
 import {
   getBrowserPermission,
   revokeBrowserPermission,

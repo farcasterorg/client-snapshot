@@ -1,4 +1,10 @@
+import { trackError } from '~/utils/ErrorUtils';
+
 import { hasExtension, isAbsoluteUrl, parseUrl } from '../UrlUtils';
+
+jest.mock('~/utils/ErrorUtils', () => ({
+  trackError: jest.fn(),
+}));
 
 describe('UrlUtils', () => {
   describe('isAbsoluteUrl', () => {
@@ -17,6 +23,11 @@ describe('UrlUtils', () => {
   });
 
   describe('parseUrl', () => {
+    it('reports a malformed absolute URL without throwing', () => {
+      expect(parseUrl('https://')).toBeUndefined();
+      expect(trackError).toHaveBeenCalledTimes(1);
+    });
+
     it('should parse valid URLs', () => {
       expect(parseUrl('foo')).toEqual(undefined);
       expect(parseUrl('/foo')).toEqual(undefined);

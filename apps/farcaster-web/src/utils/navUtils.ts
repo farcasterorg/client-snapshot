@@ -1,7 +1,7 @@
 import { matchRoutes } from 'react-router-dom';
 
 import { appPathPrefixSymbol } from '~/constants/routePrefixes';
-import { RouteFamily, routes } from '~/constants/routes';
+import { RouteFamily, routeMatchers } from '~/constants/routes';
 
 const encodeSearchParams = (searchParams: Record<string, unknown>) => {
   const p = new URLSearchParams();
@@ -90,7 +90,7 @@ const arePathFamiliesRelated = ({
     return false;
   }
 
-  const matches = matchRoutes(Object.values(routes), path);
+  const matches = matchRoutes(routeMatchers, path);
 
   if (matches === null || matches.length === 0) {
     return false;
@@ -98,16 +98,14 @@ const arePathFamiliesRelated = ({
 
   const { route } = matches[0];
 
-  return route.family === family;
+  return route.handle.family === family;
 };
 
 const findPreloadableComponentsForRoute = (path: string) => {
-  const matches = matchRoutes(Object.values(routes), path);
+  const matches = matchRoutes(routeMatchers, path);
 
   return matches
-    ? matches
-        .map((match) => match.route.Component)
-        .map((Component) => Component)
+    ? matches.map((match) => match.route.handle.Component)
     : [];
 };
 

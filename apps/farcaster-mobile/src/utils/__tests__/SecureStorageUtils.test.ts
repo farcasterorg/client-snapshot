@@ -1,4 +1,6 @@
-jest.mock('~/utils/ErrorUtils');
+jest.mock('~/utils/ErrorUtils', () => ({
+  trackError: jest.fn(),
+}));
 jest.mock('expo-secure-store');
 
 import * as SecureStore from 'expo-secure-store';

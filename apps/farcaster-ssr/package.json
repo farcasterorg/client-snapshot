@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm copy-sitemaps && next dev -p 4000",
+    "dev": "pnpm copy-sitemaps && next dev --hostname 127.0.0.1 -p 4000",
     "copy-sitemaps": "node ../farcaster-web/scripts/validateSitemaps.mjs && rm -rf public/sitemaps && cp -R ../farcaster-web/public/sitemaps public/sitemaps && cp ../farcaster-web/public/sitemaps/sitemap_index.xml public/sitemap.xml && cp ../farcaster-web/public/robots.txt public/robots.txt",
     "build": "pnpm copy-sitemaps && next build",
     "start": "next start",
@@ -19,7 +19,7 @@
     "farcaster-client-data": "workspace:*",
     "farcaster-client-hooks": "workspace:*",
     "farcaster-web": "workspace:*",
-    "next": "14.2.35",
+    "next": "15.5.31",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "viem": "2.39.3"

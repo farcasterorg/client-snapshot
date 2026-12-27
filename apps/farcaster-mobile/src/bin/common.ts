@@ -2,11 +2,11 @@
 import chalk from 'chalk';
 import { execSync } from 'child_process';
 import { normalize } from 'path';
-import SimpleGit from 'simple-git';
+import { simpleGit } from 'simple-git';
 
 export const MOBILE_ROOT_DIR = normalize(`${__dirname}/../..`);
 
-export const git = SimpleGit({
+export const git = simpleGit({
   baseDir: MOBILE_ROOT_DIR,
 });
 

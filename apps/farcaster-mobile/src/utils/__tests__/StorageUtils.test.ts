@@ -1,4 +1,6 @@
-jest.mock('~/utils/ErrorUtils');
+jest.mock('~/utils/ErrorUtils', () => ({
+  trackError: jest.fn(),
+}));
 jest.mock('@react-native-async-storage/async-storage');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';

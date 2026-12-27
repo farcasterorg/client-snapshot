@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { AnalyticsEvent } from 'farcaster-analytics';
+import type { MockInstance } from 'vitest';
 
 import {
   _resetWindowListenerForTests,
@@ -94,7 +95,7 @@ describe('safeStringify', () => {
 });
 
 describe('logSnapParseError', () => {
-  let consoleSpy: ReturnType<typeof vi.spyOn>;
+  let consoleSpy: MockInstance<typeof console.error>;
 
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -563,7 +564,7 @@ describe('classifyParseError', () => {
 });
 
 describe('logSnapParseError — broad event emission', () => {
-  let consoleSpy: ReturnType<typeof vi.spyOn>;
+  let consoleSpy: MockInstance<typeof console.error>;
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -627,7 +628,7 @@ describe('logSnapParseError — broad event emission', () => {
 });
 
 describe('logSnapResponseError', () => {
-  let consoleSpy: ReturnType<typeof vi.spyOn>;
+  let consoleSpy: MockInstance<typeof console.error>;
   beforeEach(() => {
     consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -1107,7 +1108,7 @@ describe('logSnapResponseError', () => {
 });
 
 describe('installSnapWindowErrorListener', () => {
-  let consoleSpy: ReturnType<typeof vi.spyOn>;
+  let consoleSpy: MockInstance<typeof console.error>;
   let uninstall: () => void;
 
   beforeEach(() => {
